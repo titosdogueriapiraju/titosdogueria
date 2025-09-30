@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio Digital | Tito's - Dogueria</title>
+    <!-- Carrega Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração de Fontes e Cores Personalizadas -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tito-red': '#B22222', // Vermelho forte inspirado no menu
+                        'tito-dark': '#333333',
+                        'tito-light': '#F5F5DC', // Cor de fundo suave (Beige/Off-White)
+                        'status-open': '#10B981', // Emerald Green for Open
+                        'status-closed': '#EF4444', // Red for Closed
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Bangers', 'cursive'], // Fonte divertida para títulos, se carregada
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;800&display=swap');
+        
+        /* Estilo para a borda pontilhada inspirada na imagem */
+        .dashed-border {
+            border: 4px dashed #B22222;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+
+        /* Estilo específico para simular o alinhamento dos preços */
+        .menu-item-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+        }
+
+        /* Oculta a barra de rolagem em navegadores baseados em WebKit */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-tito-light font-sans min-h-screen p-4 md:p-8">
+
+    <!-- Container Principal do Cardápio -->
+    <div class="max-w-6xl mx-auto shadow-2xl bg-white p-4 md:p-8 dashed-border">
+
+        <!-- Header do Cardápio com Logotipo -->
+        <header class="text-center mb-6 md:mb-10 border-b-4 border-tito-red pb-4">
+            <!-- INTEGRAÇÃO DO LOGOTIPO: Substitua o 'src' abaixo pelo URL hospedado da sua imagem (FINAL.jpg) para exibi-la corretamente. -->
+            <img src="logo.png" 
+                 alt="Logotipo Tito's Dogueria - Doberman com Hot Dog" 
+                 class="mx-auto w-4/5 max-w-sm h-auto mb-4 p-2 bg-tito-dark rounded-xl shadow-lg border-2 border-tito-red"
+                 onerror="this.onerror=null;this.src='logo.png';">
+            
+            <p class="text-tito-dark text-lg md:text-xl font-semibold mt-2">Tito's Dogueria - Cardápio Digital.</p>
+                        <p class="text-tito-dark text-lg md:text-xl font-semibold mt-2">Monte seu pedido.</p>
+
+        </header>
+
+
+        <!-- Layout Flexível: Menu Principal e Carrinho (Stack em mobile, Side-by-Side em desktop) -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Coluna 1 e 2: Menu Principal e Adicionais -->
+            <div class="lg:col-span-2 space-y-8"> 
+
+                <!-- Seção de Itens Principais -->
+                <section>
+                    <h2 class="text-3xl font-bold text-tito-dark mb-4 border-b-2 border-tito-red pb-2">Nossos Dogs Especiais</h2>
+                    <div id="main-items-list" class="space-y-6">
+                        <!-- Itens principais serão renderizados aqui pelo JavaScript -->
+                    </div>
+                </section>
+
+                <!-- Seção de Adicionais -->
+                <section>
+                    <h2 class="text-3xl font-bold text-tito-dark mb-4 border-b-2 border-tito-red pb-2">Adicionais ($$)</h2>
+                    <div id="adicionais-list" class="space-y-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Adicionais serão renderizados aqui pelo JavaScript -->
+                    </div>
+                </section>
+                
+            </div>
+
+            <!-- Coluna 3: Carrinho e Total -->
+            <div class="lg:col-span-1 sticky top-4 h-fit">
+                <div class="bg-tito-dark text-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-3xl font-display text-tito-red mb-4 border-b border-tito-red pb-2">Seu Pedido</h2>
+                    
+                    <!-- Lista de Itens no Carrinho (Contêiner principal para rolagem) -->
+                    <div id="cart-summary-container" class="space-y-4 max-h-[40vh] overflow-y-auto hide-scrollbar mb-4">
+                        <!-- Mensagem de carrinho vazio (elemento persistente no DOM) -->
+                        <p id="empty-cart-message" class="text-center text-gray-400">Seu carrinho está vazio. Adicione um dog!</p>
+                        <!-- Novo container para renderizar APENAS os itens do pedido -->
+                        <div id="cart-items-list">
+                            <!-- Resumo do carrinho será renderizado aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Dados do Cliente -->
+                    <div class="pt-4 border-t border-tito-red space-y-3">
+                         <h3 class="text-xl font-semibold text-tito-red mb-2">Dados para Entrega</h3>
+                        
+                        <input type="text" id="customer-name" placeholder="Seu Nome Completo *"
+                               class="w-full p-2 rounded text-tito-dark focus:outline-none focus:ring-2 focus:ring-tito-red"
+                               oninput="updateCart()"> <!-- Chama updateCart para validação -->
+                        
+                        <textarea id="customer-address" placeholder="Endereço Completo (Rua, Número, Bairro, Ref.) *"
+                                  class="w-full p-2 rounded text-tito-dark resize-none h-20 focus:outline-none focus:ring-2 focus:ring-tito-red"
+                                  oninput="updateCart()"></textarea> <!-- Chama updateCart para validação -->
+
+                        <h3 class="text-xl font-semibold text-tito-red mb-2 pt-2 border-t border-gray-600">Pagamento</h3>
+                        
+                        <!-- NOVO CAMPO DE SELEÇÃO DE PAGAMENTO -->
+                        <select id="payment-method"
+                                class="w-full p-2 rounded text-tito-dark focus:outline-none focus:ring-2 focus:ring-tito-red"
+                                onchange="updateCart()">
+                            <option value="">Selecione a Forma de Pagamento *</option>
+                            <option value="Dinheiro">Dinheiro</option>
+                            <option value="Cartão">Cartão de Crédito/Débito (Máquina)</option>
+                            <option value="Pix">Pix</option>
+                        </select>
+
+                        <!-- NOVO CAMPO DE TROCO (VISIBILIDADE CONTROLADA PELO JS) -->
+                        <input type="number" id="change-needed" placeholder="Precisa de troco para quanto? (Opcional)"
+                               class="w-full p-2 rounded text-tito-dark focus:outline-none focus:ring-2 focus:ring-tito-red hidden"
+                               oninput="updateCart()" min="0.01" step="0.01"> 
+                    </div>
+
+
+                    <!-- Total e Botão WhatsApp -->
+                    <div class="pt-4 border-t border-tito-red mt-4">
+                        <div class="flex justify-between items-center text-2xl font-bold mb-4">
+                            <span>TOTAL:</span>
+                            <span id="cart-total" class="text-tito-red">R$ 0,00</span>
+                        </div>
+                        
+                        <!-- ID e Texto do botão são atualizados no JS -->
+                        <button onclick="sendOrderToWhatsapp()" id="whatsapp-button"
+                            class="w-full bg-green-500 hover:bg-green-600 text-white font-extrabold py-3 rounded-xl transition duration-200 shadow-md flex items-center justify-center disabled:opacity-50"
+                            disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="w-6 h-6 mr-3 fill-white"><!--!Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc.-->
+                                <path d="M380.9 97.1C339.4 55.4 283.4 33 224.2 33c-82.6 0-154.2 41.5-199.7 105.7L33.7 149.3 16 235.4 47.9 313.3c-2.3 8.3-3.6 17-3.6 26.1 0 54.3 32.9 101 81.6 123.6l-1.3 7.8c-1.8 11.2 5.5 22.1 16.7 23.9 11.2 1.8 22.1-5.5 23.9-16.7l1.3-7.8c3.2 0 6.4 .1 9.6 .1 82.6 0 154.2-41.5 199.7-105.7l12.7-18.7 15.6 15.4c1.8 1.8 4.2 2.7 6.6 2.7 2.4 0 4.8-.9 6.6-2.7l15.6-15.4 12.7 18.7c45.5 64.2 117.1 105.7 199.7 105.7 82.6 0 154.2-41.5 199.7-105.7l-12.7-18.7-15.6 15.4c-1.8 1.8-4.2 2.7-6.6 2.7-2.4 0-4.8-.9-6.6-2.7l-15.6-15.4-12.7 18.7c-45.5 64.2-117.1 105.7-199.7 105.7z"/>
+                            </svg>
+                            <span id="whatsapp-button-text">FAZER PEDIDO VIA WHATSAPP</span>
+                        </button>
+                        
+                        <p class="text-center text-xs text-gray-400 mt-2">Taxa de Entrega fixa: R$ 3,00</p>
+                        
+                    </div>
+                </div>
+                
+                <!-- Informações de Funcionamento (Placeholder) -->
+                <div class="mt-4 text-center text-tito-dark">
+                    <p class="text-sm font-semibold">Horário de Funcionamento:</p>
+                    <p class="text-sm">Segunda a Sábado | 18:00 às 23:30</p>
+                    <p class="text-sm">Delivery: <a href="tel:+5514996750843" class="underline">(14) 99675-0843</a></p>
+                </div>
+            </div>
+            
+        </main>
+
+        <!-- Footer / Direitos Autorais -->
+        <footer class="border-t border-gray-300 mt-8 pt-8 text-center text-tito-dark">
+            <p class="text-sm">
+                © 2025 Tito's - Dogueria. Todos os direitos reservados.
+            </p>
+            <p class="text-xs mt-2 opacity-70">
+                Desenvolvido por <a href="#" class="text-tito-red hover:underline transition-colors">Konoha Co - Soluções Tecnológicas</a>
+            </p>
+        </footer>
+        
+    </div>
+
+    <script>
+        // Dados do Cardápio baseados na imagem da " Tito's Dogueria"
+        const menuData = {
+            mainItems: [
+                { id: 'dog-classico', name: 'DOG CLÁSSICO', price: 16.00, description: 'Duas salsichas • ketchup • mostarda • maionese da casa • batata palha (prensado na chapa)' },
+                { id: 'tres-queijos', name: 'TRÊS QUEIJOS', price: 20.00, description: 'Duas salsichas • cheddar • catupiry • mussarela • ketchup • mostarda • maionese da casa • batata palha (prensado na chapa)' },
+                { id: 'parana-panema', name: 'PARANAPANEMA', price: 25.00, description: 'Duas salsichas • frango desfiado • milho • purê • catupiry • ketchup • mostarda • maionese da casa • batata palha (prensado na chapa)' },
+                { id: 'pernil-barbecue', name: 'PERNIL BARBECUE', price: 25.00, description: 'Duas salsichas • pernil desfiado ao molho barbecue • purê • vinagrete • ketchup • mostarda • maionese da casa • batata palha (prensado na chapa)' },
+                { id: 'cupim-cremoso', name: 'CUPIM CREMOSO', price: 27.00, description: 'Duas salsichas • cupim desfiado • catupiry • purê • vinagrete • ketchup • mostarda • maionese da casa • batata palha (prensado na chapa)' },
+            ],
+            adicionais: [
+                { id: 'ad_salsicha', name: 'Salsicha', price: 3.00 },
+                { id: 'ad_pure', name: 'Purê', price: 4.00 },
+                { id: 'ad_frango', name: 'Frango', price: 5.00 },
+                { id: 'ad_pernil', name: 'Pernil BBQ', price: 6.00 },
+                { id: 'ad_cupim', name: 'Cupim', price: 8.00 },
+                { id: 'ad_vinagrete', name: 'Vinagrete', price: 3.00 },
+                { id: 'ad_catupiry', name: 'Catupiry', price: 4.00 },
+                { id: 'ad_milho', name: 'Milho', price: 4.00 },
+                { id: 'ad_cheddar', name: 'Cheddar', price: 4.00 },
+            ],
+            whatsappNumber: '5514996750843', // Número de WhatsApp da Dogueria no formato internacional
+            deliveryFee: 3.00, // Taxa de entrega fixa (R$ 3,00)
+            // Horário removido para que o cardápio esteja sempre aberto.
+        };
+
+        // O status "Aberto" é agora a condição padrão (não é mais dinâmico)
+        const isShopOpen = true; 
+
+        // Estado do Carrinho
+        let cart = {
+            items: {}, // {itemId: quantity, ...}
+            adicionais: {} // {adicionalId: quantity, ...}
+        };
+
+        /**
+         * Formata um valor numérico para o formato de moeda brasileira (R$ X,XX).
+         * @param {number} value - O valor a ser formatado.
+         * @returns {string} O valor formatado como moeda.
+         */
+        const formatCurrency = (value) => {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        /**
+         * Reseta o carrinho (limpa todos os itens e inputs do cliente).
+         */
+        const resetCart = () => {
+            cart.items = {};
+            cart.adicionais = {};
+            // Re-renderiza o menu para resetar os contadores visuais
+            renderMainItems(); 
+            renderAdicionais();
+            // Limpa inputs de cliente e pagamento
+            document.getElementById('customer-name').value = '';
+            document.getElementById('customer-address').value = '';
+            document.getElementById('payment-method').value = '';
+            document.getElementById('change-needed').value = '';
+
+            updateCart();
+        }
+
+        // Funções de controle de horário (checkOperatingHours e updateShopStatus) removidas.
+
+
+        /**
+         * Atualiza a quantidade de um item principal no carrinho.
+         * @param {string} itemId - ID do item principal.
+         * @param {number} delta - Variação na quantidade (+1 ou -1).
+         */
+        const updateMainItemQuantity = (itemId, delta) => {
+            // A verificação de isShopOpen foi removida
+            const currentQty = cart.items[itemId] || 0;
+            const newQty = Math.max(0, currentQty + delta);
+
+            if (newQty > 0) {
+                cart.items[itemId] = newQty;
+            } else {
+                delete cart.items[itemId];
+            }
+            
+            // Atualiza o display do contador
+            const counterElement = document.getElementById(`qty-display-${itemId}`);
+            if (counterElement) {
+                counterElement.textContent = newQty;
+            }
+
+            updateCart();
+        };
+
+        /**
+         * Atualiza a quantidade de um adicional no carrinho.
+         * @param {string} adicionalId - ID do adicional.
+         * @param {number} delta - Variação na quantidade (+1 ou -1).
+         */
+        const updateAdicionalQuantity = (adicionalId, delta) => {
+            // A verificação de isShopOpen foi removida
+            const currentQty = cart.adicionais[adicionalId] || 0;
+            const newQty = Math.max(0, currentQty + delta);
+
+            if (newQty > 0) {
+                cart.adicionais[adicionalId] = newQty;
+            } else {
+                delete cart.adicionais[adicionalId];
+            }
+
+            // Atualiza o display do contador
+            const counterElement = document.getElementById(`ad-qty-display-${adicionalId}`);
+            if (counterElement) {
+                counterElement.textContent = newQty;
+            }
+            
+            updateCart();
+        };
+
+        /**
+         * Renderiza a lista de itens principais no DOM.
+         */
+        const renderMainItems = () => {
+            const container = document.getElementById('main-items-list');
+            container.innerHTML = menuData.mainItems.map(item => `
+                <div class="bg-white p-4 rounded-xl shadow-md border-b-4 border-tito-red">
+                    <div class="menu-item-grid">
+                        <h3 class="text-xl font-extrabold text-tito-dark">${item.name}</h3>
+                        <span class="text-xl font-bold text-tito-red">${formatCurrency(item.price)}</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-3">${item.description}</p>
+                    
+                    <!-- Botões de Controle de Quantidade -->
+                    <div class="flex items-center justify-start space-x-3">
+                        <button onclick="updateMainItemQuantity('${item.id}', -1)" 
+                            class="bg-tito-red hover:bg-red-700 text-white font-bold h-8 w-8 rounded-full transition duration-150 active:scale-95 text-xl">-</button>
+                        <span id="qty-display-${item.id}" class="text-lg font-bold w-6 text-center">${cart.items[item.id] || 0}</span>
+                        <button onclick="updateMainItemQuantity('${item.id}', 1)" 
+                            class="bg-green-500 hover:bg-green-600 text-white font-bold h-8 w-8 rounded-full transition duration-150 active:scale-95 text-xl">+</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        /**
+         * Renderiza a lista de adicionais no DOM.
+         */
+        const renderAdicionais = () => {
+            const container = document.getElementById('adicionais-list');
+            container.innerHTML = menuData.adicionais.map(adicional => `
+                <div class="flex items-center justify-between p-3 bg-tito-light rounded-lg border-2 border-gray-300">
+                    <div class="flex-grow">
+                        <span class="font-semibold text-tito-dark">${adicional.name}</span>
+                        <span class="text-sm text-gray-500 ml-2">(${formatCurrency(adicional.price)})</span>
+                    </div>
+                    
+                    <!-- Botões de Controle de Quantidade para Adicionais -->
+                    <div class="flex items-center space-x-2">
+                        <button onclick="updateAdicionalQuantity('${adicional.id}', -1)" 
+                            class="bg-gray-300 hover:bg-gray-400 text-tito-dark font-bold h-6 w-6 rounded-full text-lg leading-none transition active:scale-95">-</button>
+                        <span id="ad-qty-display-${adicional.id}" class="text-base font-bold w-4 text-center">${cart.adicionais[adicional.id] || 0}</span>
+                        <button onclick="updateAdicionalQuantity('${adicional.id}', 1)" 
+                            class="bg-gray-300 hover:bg-gray-400 text-tito-dark font-bold h-6 w-6 rounded-full text-lg leading-none transition active:scale-95">+</button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        /**
+         * Recalcula o total do carrinho, atualiza o resumo e verifica a validação do botão.
+         */
+        const updateCart = () => {
+            let subtotal = 0; // Subtotal dos produtos (itens principais + adicionais)
+            let summaryHTML = '';
+            let hasItems = false;
+            
+            // 1. Processar itens principais
+            summaryHTML += '<div class="space-y-2">';
+            for (const itemId in cart.items) {
+                const qty = cart.items[itemId];
+                if (qty > 0) {
+                    const item = menuData.mainItems.find(i => i.id === itemId);
+                    if (item) {
+                        const itemSubtotal = qty * item.price;
+                        subtotal += itemSubtotal;
+                        hasItems = true;
+                        summaryHTML += `
+                            <div class="flex justify-between text-base">
+                                <span class="font-medium">${qty}x ${item.name}</span>
+                                <span class="font-bold">${formatCurrency(itemSubtotal)}</span>
+                            </div>
+                        `;
+                    }
+                }
+            }
+            summaryHTML += '</div>';
+
+            // 2. Processar adicionais
+            let adicionaisCount = 0;
+            let adicionaisHTML = '';
+            for (const adicionalId in cart.adicionais) {
+                const qty = cart.adicionais[adicionalId];
+                if (qty > 0) {
+                    const adicional = menuData.adicionais.find(a => a.id === adicionalId);
+                    if (adicional) {
+                        const adicionalSubtotal = qty * adicional.price;
+                        subtotal += adicionalSubtotal;
+                        adicionaisCount++;
+                        adicionaisHTML += `
+                            <li class="flex justify-between text-sm text-gray-300">
+                                <span>+ ${qty}x ${adicional.name}</span>
+                                <span>${formatCurrency(adicionalSubtotal)}</span>
+                            </li>
+                        `;
+                    }
+                }
+            }
+
+            if (adicionaisCount > 0) {
+                summaryHTML += `
+                    <div class="mt-3">
+                        <p class="font-semibold text-gray-300 mb-1">Adicionais:</p>
+                        <ul class="ml-4 list-disc space-y-1">${adicionaisHTML}</ul>
+                    </div>
+                `;
+            }
+
+            // 3. Aplicar Taxa de Entrega
+            let finalTotal = subtotal;
+            let deliveryFee = 0;
+            
+            if (hasItems) {
+                deliveryFee = menuData.deliveryFee;
+                finalTotal += deliveryFee; // Adiciona a taxa ao total final
+
+                // Adicionar a linha da taxa de entrega ao summaryHTML
+                summaryHTML += `
+                    <div class="pt-2 mt-2 border-t border-gray-600">
+                        <div class="flex justify-between text-base text-gray-200">
+                            <span>Taxa de Entrega:</span>
+                            <span class="font-bold">${formatCurrency(deliveryFee)}</span>
+                        </div>
+                    </div>
+                `;
+            } 
+
+            // 4. Validação e Atualização do DOM
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartItemsListElement = document.getElementById('cart-items-list'); 
+            const emptyMessage = document.getElementById('empty-cart-message');
+            const whatsappButton = document.getElementById('whatsapp-button');
+            
+            // Dados de Validação
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerAddress = document.getElementById('customer-address').value.trim();
+            const paymentMethod = document.getElementById('payment-method').value;
+            const changeNeededInput = document.getElementById('change-needed');
+            const isCash = paymentMethod === 'Dinheiro';
+            const customerInputs = [document.getElementById('customer-name'), document.getElementById('customer-address'), document.getElementById('payment-method')];
+
+
+            // Lógica para mostrar/ocultar campo de troco
+            if (isCash) {
+                changeNeededInput.classList.remove('hidden');
+            } else {
+                changeNeededInput.classList.add('hidden');
+                changeNeededInput.value = ''; // Limpa o valor se não for dinheiro
+            }
+            
+            // Habilita/Desabilita os inputs do formulário (sempre habilitados agora)
+            customerInputs.forEach(input => {
+                input.disabled = false;
+                if (input.id === 'change-needed') {
+                    input.disabled = !isCash;
+                }
+            });
+
+
+            if (cartTotalElement) {
+                cartTotalElement.textContent = formatCurrency(finalTotal);
+            }
+            
+            // Condição para habilitar o botão:
+            // 1. Tem itens no carrinho
+            // 2. Nome, Endereço e Pagamento estão preenchidos
+            const isFormValid = hasItems && 
+                                customerName.length > 0 && 
+                                customerAddress.length > 0 && 
+                                paymentMethod.length > 0;
+
+            if (hasItems) {
+                if (cartItemsListElement) {
+                    cartItemsListElement.innerHTML = summaryHTML; 
+                }
+                if (emptyMessage) {
+                    emptyMessage.classList.add('hidden'); 
+                }
+                
+                // Habilita o botão se o formulário for válido
+                if (whatsappButton) {
+                    whatsappButton.disabled = !isFormValid;
+                    document.getElementById('whatsapp-button-text').textContent = 'FAZER PEDIDO VIA WHATSAPP';
+                }
+                
+            } else {
+                if (cartItemsListElement) {
+                    cartItemsListElement.innerHTML = ''; 
+                }
+                if (emptyMessage) {
+                    emptyMessage.classList.remove('hidden'); 
+                }
+                if (whatsappButton) {
+                    // Desabilita sempre que não há itens
+                    whatsappButton.disabled = true; 
+                    document.getElementById('whatsapp-button-text').textContent = 'FAZER PEDIDO VIA WHATSAPP';
+                }
+            }
+        };
+
+        /**
+         * Gera a mensagem formatada para o WhatsApp.
+         * @returns {string} Mensagem de texto formatada.
+         */
+        const generateWhatsappMessage = () => {
+            // A verificação de isShopOpen foi removida
+            const customerName = document.getElementById('customer-name').value.trim();
+            const customerAddress = document.getElementById('customer-address').value.trim();
+            const paymentMethod = document.getElementById('payment-method').value;
+            const changeNeeded = document.getElementById('change-needed').value.trim();
+            
+            if (!customerName || !customerAddress || !paymentMethod) {
+                console.error("Dados do cliente ou pagamento ausentes.");
+                return ""; 
+            }
+
+            let subtotal = 0;
+            let message = '*🍔 NOVO PEDIDO -  TITO\'S DOGUERIA 🌭*\n\n';
+            
+            // 1. Dados do Cliente
+            message += `*CLIENTE:* ${customerName}\n`;
+            message += `*ENTREGA:* ${customerAddress}\n`;
+            message += `*PAGAMENTO:* ${paymentMethod}\n`;
+
+            if (paymentMethod === 'Dinheiro') {
+                if (changeNeeded) {
+                    // Garante que o troco seja formatado como moeda, mesmo que seja um número simples
+                    message += `*TROCO PARA:* ${formatCurrency(parseFloat(changeNeeded))}\n`;
+                } else {
+                    message += `*TROCO:* Não Precisa (Valor exato ou Pagamento Digital).\n`;
+                }
+            }
+            message += '\n';
+
+
+            // 2. Itens do Pedido
+            message += '*--- ITENS DO PEDIDO ---\n*';
+            
+            for (const itemId in cart.items) {
+                const qty = cart.items[itemId];
+                if (qty > 0) {
+                    const item = menuData.mainItems.find(i => i.id === itemId);
+                    if (item) {
+                        const itemSubtotal = qty * item.price;
+                        subtotal += itemSubtotal;
+                        message += `\n${qty}x ${item.name} (${formatCurrency(itemSubtotal)})`;
+                    }
+                }
+            }
+
+            // 3. Adicionais
+            let adicionaisList = [];
+            let hasAdicionais = false;
+            for (const adicionalId in cart.adicionais) {
+                const qty = cart.adicionais[adicionalId];
+                if (qty > 0) {
+                    const adicional = menuData.adicionais.find(a => a.id === adicionalId);
+                    if (adicional) {
+                        const adicionalSubtotal = qty * adicional.price;
+                        subtotal += adicionalSubtotal;
+                        hasAdicionais = true;
+                        adicionaisList.push(`   -> ${qty}x ${adicional.name} (${formatCurrency(adicionalSubtotal)})`);
+                    }
+                }
+            }
+
+            if (hasAdicionais) {
+                message += '\n\n*--- ADICIONAIS ---\n*';
+                message += adicionaisList.join('\n');
+            }
+            
+            // 4. Totais e Entrega
+            let deliveryFee = 0;
+            let finalTotal = subtotal;
+
+            message += `\n\n*--------------------------------*`;
+            message += `\n*SUBTOTAL (Produtos): ${formatCurrency(subtotal)}*`;
+
+            if (subtotal > 0) {
+                deliveryFee = menuData.deliveryFee;
+                finalTotal += deliveryFee;
+
+                message += `\n*TAXA DE ENTREGA: ${formatCurrency(deliveryFee)}*`;
+            }
+
+            message += `\n*TOTAL GERAL: ${formatCurrency(finalTotal)}*`;
+            message += `\n*--------------------------------*\n`;
+            
+            return message;
+        };
+
+        /**
+         * Função principal para enviar o pedido via WhatsApp.
+         */
+        const sendOrderToWhatsapp = () => {
+            const message = generateWhatsappMessage();
+            if (message) {
+                const encodedMessage = encodeURIComponent(message);
+                const whatsappLink = `https://wa.me/${menuData.whatsappNumber}?text=${encodedMessage}`;
+                
+                // Abre o link do WhatsApp em uma nova aba
+                window.open(whatsappLink, '_blank');
+            }
+        };
+
+        // Inicializa o cardápio ao carregar a página
+        window.onload = () => {
+            renderMainItems();
+            renderAdicionais();
+            // A loja agora está sempre aberta, então apenas atualiza o carrinho (que lida com validação do formulário).
+            updateCart(); 
+        };
+    </script>
+</body>
+</html>
